@@ -32,8 +32,8 @@
     },
     {
       "path": "src/VERSION",
-      "sha256": "7273d480c63e804dad9ee52d0e67c947a8af28df1602b4cd55789624fdd2af18",
-      "size": 6
+      "sha256": "dada50b530684ef95cd933719e7ba00d85b009114169f6a77a9aeccd9f302390",
+      "size": 10
     },
     {
       "path": "src/bm25_index.py",
@@ -892,5 +892,5 @@
     }
   ],
   "rollout_strategy": "single-node",
-  "version": "3.6.13"
+  "version": "3.6.130001"
 }
