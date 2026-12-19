@@ -5,7 +5,7 @@
 # Tests the complete feel lifecycle:
 #   1. hold(content, feel=True) → creates feel bucket
 #   2. breath(domain="feel") → retrieves feel buckets by time
-#   3. source_bucket marked as digested
+#   3. explicit source digestion
 #   4. dream() → returns feel crystallization hints
 #   5. trace() → can modify/hide feel
 #   6. Decay score invariants for feel
@@ -163,8 +163,8 @@ class TestFeelLifecycle:
         assert "Feel #3" in feels[0]["content"]
 
     @pytest.mark.asyncio
-    async def test_source_bucket_marked_digested(self, isolated_tools):
-        """hold(feel=True, source_bucket=X) marks X as digested."""
+    async def test_source_bucket_explicit_digest(self, isolated_tools):
+        """An explicit digest update still works."""
         bm, dh, de, bd = isolated_tools
 
         # Create a normal bucket first
@@ -187,7 +187,7 @@ class TestFeelLifecycle:
             valence=0.5, arousal=0.4,
             name=None, bucket_type="feel",
         )
-        # Manually mark digested (simulating server.py hold logic)
+        # The caller explicitly requests digestion.
         await bm.update(source_id, digested=True)
 
         # Verify digested

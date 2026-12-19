@@ -28,6 +28,14 @@ class FeelTests(unittest.IsolatedAsyncioTestCase):
     async def test_linked(self):
         await hold.dispatch("synthetic", feel=True, source_bucket=" source ", valence=0.7)
         self.assertEqual(self.manager.create.await_args.kwargs["triggered_by"], "source")
+        self.manager.update.assert_not_awaited()
+
+    async def test_already_digested_source_unchanged(self):
+        metadata = {"digested": True, "model_valence": 0.2}
+        self.manager.get.return_value["metadata"] = metadata
+        await hold.dispatch("synthetic", feel=True, source_bucket="source", valence=0.9)
+        self.manager.update.assert_not_awaited()
+        self.assertEqual(metadata, {"digested": True, "model_valence": 0.2})
 
     async def test_missing_or_mismatched_source(self):
         for result in (None, {"id": "different"}):
