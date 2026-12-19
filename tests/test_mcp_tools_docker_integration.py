@@ -492,12 +492,12 @@ def test_hold_writes_a_memory_and_returns_bucket_id(mcp_client):
 
 
 def test_hold_rejects_invalid_feel_and_test_data_combinations(mcp_client):
-    missing_source = _rejection_text(
+    invalid_source = _rejection_text(
         mcp_client,
         "hold",
-        {"content": _marker("feel"), "feel": True, "valence": 0.5, "arousal": 0.5},
+        {"content": _marker("feel"), "feel": True, "source_bucket": "missing-source"},
     )
-    assert "source_bucket 不能为空" in missing_source
+    assert "source_bucket 无效" in invalid_source
 
     non_erasable_mode = _rejection_text(
         mcp_client,

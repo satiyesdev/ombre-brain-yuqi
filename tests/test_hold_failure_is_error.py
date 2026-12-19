@@ -48,8 +48,8 @@ from mcp.server.fastmcp.exceptions import ToolError
         "内容为空",
     ),
     (
-        "feel 必须指向一条原始记忆",
-        {"content": "今天很累", "feel": True},
+        "feel 拒绝无效关联",
+        {"content": "今天很累", "feel": True, "source_bucket": "missing-source"},
         "source_bucket",
     ),
     (
