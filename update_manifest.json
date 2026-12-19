@@ -7,8 +7,8 @@
     },
     {
       "path": "frontend/dashboard.html",
-      "sha256": "372237698aaed9901f47c1e9d39d62dd7a6326a72feebfdc26d382c4f520a8c1",
-      "size": 574294
+      "sha256": "2525f8c5002ea73ee635b52fab62781a06dfc1e7234765f7c9376d532c43a74f",
+      "size": 574519
     },
     {
       "path": "frontend/favicon.svg",
@@ -557,8 +557,8 @@
     },
     {
       "path": "src/server.py",
-      "sha256": "02107c88da366840c08b98bf8493910c57fb01f7cede781d431d187c914b83ed",
-      "size": 80622
+      "sha256": "beabf4ce24dd1755b96eefe8869d819fc9a1ea056447fd46d0db3848fbca6791",
+      "size": 80659
     },
     {
       "path": "src/server_app.py",
@@ -662,8 +662,8 @@
     },
     {
       "path": "src/tools/dream/output.py",
-      "sha256": "ad37ee52e158ac10925cdaf02a9e16a2e61f91bad83ac5f74bfddb67ac46a609",
-      "size": 25319
+      "sha256": "39bc1e9d32901c918c4f2bbfec68c897c8d9896d0b5b0ac779d7fbc1d84d34a2",
+      "size": 25375
     },
     {
       "path": "src/tools/grow/__init__.py",
@@ -687,8 +687,8 @@
     },
     {
       "path": "src/tools/hold/__init__.py",
-      "sha256": "72de6e2c8a2d34b2382bc532dc1838762c6e77a641d8a67a81756466e1260484",
-      "size": 13894
+      "sha256": "e79726e0451e762218286009feec83e821a6ee7a56ff653e9e0fb1e9fcca96b6",
+      "size": 13953
     },
     {
       "path": "src/tools/hold/core.py",
@@ -697,8 +697,8 @@
     },
     {
       "path": "src/tools/hold/feel.py",
-      "sha256": "46b8fbb0ca8cac8d904c347db4308ff91023afe99d99721fcc46441bbfa30017",
-      "size": 3501
+      "sha256": "3cc2ebe2ab2da686763827529cf292930bf2d1686d3482b771c4bd1e26fa8a28",
+      "size": 3053
     },
     {
       "path": "src/tools/hold/pinned.py",
@@ -712,8 +712,8 @@
     },
     {
       "path": "src/tools/i/core.py",
-      "sha256": "f048160cbccf668fcefdeb63ffbcc26fb233943ae5b3e317004044742c2a54e3",
-      "size": 26729
+      "sha256": "a51918581ed1c64af6caea4672c83a48ce23ae860e519f9217a58c8c59842c3f",
+      "size": 26916
     },
     {
       "path": "src/tools/plan/__init__.py",
@@ -832,8 +832,8 @@
     },
     {
       "path": "src/web/meta.py",
-      "sha256": "34a42d611ca96ed25a4deee880ba7af4f1472c8518d28b4ae16a89e8561c4148",
-      "size": 68441
+      "sha256": "dc8f28f4fae65a88de7d23019225a0d542126a8f94f7716acc4df4fe9cacb450",
+      "size": 67922
     },
     {
       "path": "src/web/oauth.py",

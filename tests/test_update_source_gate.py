@@ -1,7 +1,7 @@
 """热更新来源白名单 + 自动 pip 安装闸门（安全加固 #2）。
 
 do-update 会把远端 zip 覆盖到 src/ 并（旧行为）自动 pip install，等于把「谁能改
-config.update」放大成 RCE。默认只信官方仓、自动 pip 默认关闭。
+config.update」放大成 RCE。默认只信与栖仓、自动 pip 默认关闭。
 """
 import hashlib
 import re
@@ -22,11 +22,10 @@ def _restore():
     sh.config = old
 
 
-def test_official_repo_allowed(monkeypatch):
+def test_yuqi_repo_allowed(monkeypatch):
     monkeypatch.delenv("OMBRE_ALLOW_CUSTOM_UPDATE_REPO", raising=False)
-    assert meta._update_repo_allowed("P0luz/Ombre-Brain")
-    assert meta._update_repo_allowed("p0luz/ombre-brain")   # 大小写不敏感
-    assert meta._update_repo_allowed("/P0luz/Ombre-Brain/")  # 容忍多余斜杠
+    assert meta._update_repo_allowed("/Satiyesdev/ombre-brain-yuqi/")
+    assert not meta._update_repo_allowed("P0luz/Ombre-Brain")
 
 
 def test_foreign_repo_rejected_by_default(monkeypatch):
@@ -72,9 +71,9 @@ def test_hot_update_downgrade_guard(current, target, expected):
     assert meta._is_version_downgrade(current, target) is expected
 
 
-def test_hot_update_defaults_to_same_main_branch_as_version_check():
-    source = open(meta.__file__, encoding="utf-8").read()
-    assert '_ucfg.get("channel") or "branch"' in source
+def test_hot_update_defaults_to_branch(monkeypatch):
+    monkeypatch.setattr(sh, "config", {})
+    assert meta._update_source()["channel"] == "branch"
 
 
 def test_ci_lock_verification_freezes_package_index_snapshot():

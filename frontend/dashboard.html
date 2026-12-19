@@ -8600,12 +8600,24 @@ loadVersionBadge();
         if (vl) vl.textContent = 'v' + _obLocalVersion;
       }
 
-      // raw.githubusercontent.com 的 main 分支会走 Fastly CDN，push 后可能继续命中旧 VERSION。
-      // 先走 GitHub Contents API 取真实 HEAD 内容；API 不可用时再回退 raw。
+      const info = await authFetch('/api/update-info');
+      if (!info || !info.ok) throw new Error('无法读取更新源');
+      const source = (await info.json()).update_source;
+      if (!source || !source.repo || !source.ref) throw new Error('更新源未配置');
+      const repo = source.repo.split('/').map(encodeURIComponent).join('/');
+      const api = 'https://api.github.com/repos/' + repo;
+      let ref = source.ref;
+      let ghRelease = {};
+      try {
+        const rRel = await fetch(api + '/releases/latest', { cache: 'no-store' });
+        if (rRel.ok) ghRelease = await rRel.json();
+      } catch (_) {}
+      if (source.channel !== 'branch' && ghRelease.tag_name) ref = ghRelease.tag_name;
+      const rawRef = ref.split('/').map(encodeURIComponent).join('/');
       let latestText = '';
       try {
         const rApi = await fetch(
-          'https://api.github.com/repos/P0luz/Ombre-Brain/contents/VERSION?ref=main',
+          api + '/contents/VERSION?ref=' + encodeURIComponent(ref),
           { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw' } }
         );
         if (rApi.ok) latestText = await rApi.text();
@@ -8613,7 +8625,7 @@ loadVersionBadge();
 
       if (!latestText.trim()) {
         const rRaw = await fetch(
-          'https://raw.githubusercontent.com/P0luz/Ombre-Brain/main/VERSION?t=' + Date.now(),
+          'https://raw.githubusercontent.com/' + repo + '/' + rawRef + '/VERSION?t=' + Date.now(),
           { cache: 'no-store' }
         );
         if (!rRaw.ok) throw new Error('无法读取 GitHub VERSION 文件（' + rRaw.status + '）');
@@ -8622,14 +8634,6 @@ loadVersionBadge();
 
       const latestTag = latestText.trim().replace(/^v/, '');
       if (!latestTag) throw new Error('GitHub VERSION 文件为空');
-
-      // 尝试读 Release 说明（无 Release 时静默忽略）
-      var ghRelease = {};
-      try {
-        const rRel = await fetch('https://api.github.com/repos/P0luz/Ombre-Brain/releases/latest',
-          { headers: { 'Accept': 'application/vnd.github.v3+json' } });
-        if (rRel.ok) ghRelease = await rRel.json();
-      } catch(_) {}
 
       if (checking) checking.style.display = 'none';
       if (btnCheck) btnCheck.disabled = false;

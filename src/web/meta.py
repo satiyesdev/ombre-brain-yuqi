@@ -93,8 +93,10 @@ _AUTHOR_NOTE = {
 
 # --- 热更新来源与依赖安装的安全闸门（安全加固 #2）---
 # do-update 会把远端 zip 覆盖到 src/ 并 pip install，等于把「谁能改 config.update」
-# 直接放大成 RCE。默认只信官方仓；fork/自建源需显式 env 放行。自动 pip 默认关闭。
-_TRUSTED_UPDATE_REPOS = ("p0luz/ombre-brain",)
+# 直接放大成 RCE。默认只信与栖仓库；其它源需显式 env 放行。自动 pip 默认关闭。
+_DEFAULT_UPDATE_REPO = "satiyesdev/ombre-brain-yuqi"
+_DEFAULT_UPDATE_REF = "yuqi/v0.3-c1"
+_TRUSTED_UPDATE_REPOS = (_DEFAULT_UPDATE_REPO.lower(),)
 _MAX_UPDATE_ARCHIVE_BYTES = 64 * 1024 * 1024
 _MAX_UPDATE_MEMBERS = 5_000
 _MAX_UPDATE_MEMBER_BYTES = 16 * 1024 * 1024
@@ -224,6 +226,16 @@ async def _await_update_worker(
             except BaseException:
                 pass
         raise
+
+
+def _update_source() -> dict[str, str]:
+    """Single source of truth for the authenticated dashboard and downloader."""
+    cfg = (getattr(sh, "config", None) or {}).get("update") or {}
+    return {
+        "repo": str(cfg.get("repo") or _DEFAULT_UPDATE_REPO).strip().strip("/"),
+        "ref": str(cfg.get("ref") or _DEFAULT_UPDATE_REF).strip(),
+        "channel": str(cfg.get("channel") or "branch").strip().lower(),
+    }
 
 
 def _update_repo_allowed(repo: str) -> bool:
@@ -1004,6 +1016,7 @@ def register(mcp) -> None:
             "hot_update_persistent": persistence["persistent"],
             "hot_update_mode": persistence["mode"],
             "hot_update_note": persistence["note"],
+            "update_source": _update_source(),
             "update_allow_pip_install": _pip_install_allowed(),
         })
 
@@ -1101,25 +1114,13 @@ def register(mcp) -> None:
                 yield "data: 正在连接 GitHub…\n\n"
                 await _asyncio.sleep(0.1)
 
-                # #4a ③：更新源可配（update.repo / update.ref），默认官方 main。
-                _ucfg = getattr(sh, "config", {}) or {}
-                _ucfg = _ucfg.get("update") or {}
-                _repo = str(_ucfg.get("repo") or "P0luz/Ombre-Brain").strip().strip("/")
-                _ref  = str(_ucfg.get("ref")  or "main").strip()
-                # 安全闸门 #2：非官方更新源必须显式放行，否则拒绝——防止「改 config.update.repo
-                # 指向恶意仓 → 覆盖 src → 重启执行」这条 RCE 链在默认配置下成立。
+                source = _update_source()
+                _repo, _ref, _channel = source["repo"], source["ref"], source["channel"]
                 if not _update_repo_allowed(_repo):
-                    yield (f"data: ERROR:更新源 {_repo} 不在可信白名单（默认只允许官方 "
+                    yield (f"data: ERROR:更新源 {_repo} 不在可信白名单（默认只允许 "
                            f"{_TRUSTED_UPDATE_REPOS[0]}）。如确需从 fork/自建源更新，请设置 "
                            f"OMBRE_ALLOW_CUSTOM_UPDATE_REPO=1 后重试。\n\n")
                     return
-                # B3：默认从「最新 Release/Tag」拉包，而不是分支 HEAD——避免作者正推到
-                # 一半时拉到半成品。channel="branch" 可切回分支模式；没有 Release 时自动回退分支。
-                # Dashboard checks main/VERSION, so the default update payload
-                # must come from that same branch.  A stale GitHub Latest Release
-                # previously made the first click downgrade to v2.4.6; the old
-                # updater then fetched main on the second click.
-                _channel = str(_ucfg.get("channel") or "branch").strip().lower()
                 _branch_url = f"https://github.com/{_repo}/archive/refs/heads/{_ref}.zip"
                 async with httpx.AsyncClient(timeout=120.0, follow_redirects=True) as client:
                     _zip_url, _label = _branch_url, f"{_repo}@{_ref}（分支）"

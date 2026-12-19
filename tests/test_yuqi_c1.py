@@ -61,3 +61,17 @@ class WitnessTests(unittest.TestCase):
 
         self.assertEqual(dream_dates({"i_dream_dates": ["2026-12-18", "2026-12-18"]}),
                          ["2026-12-18"])
+
+
+class UpdateTests(unittest.TestCase):
+    def test_configurable_source(self):
+        from web import meta
+
+        with patch.object(meta.sh, "config", {}):
+            source = meta._update_source()
+            self.assertEqual(source, {"repo": "satiyesdev/ombre-brain-yuqi",
+                                      "ref": "yuqi/v0.3-c1", "channel": "branch"})
+            self.assertTrue(meta._update_repo_allowed(source["repo"]))
+        override = {"repo": "example/project", "ref": "custom/branch", "channel": "release"}
+        with patch.object(meta.sh, "config", {"update": override}):
+            self.assertEqual(meta._update_source(), override)
