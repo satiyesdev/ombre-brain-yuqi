@@ -35,6 +35,7 @@ I 是 OB 的自我感知层，但它不是日记，是沉淀物。
 
 from errors import ToolInputError
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from utils import parse_iso_datetime
 from typing import Optional
 
@@ -52,6 +53,12 @@ I_CANDIDATE_TAG = "__i_candidate__"
 # 升级门槛：被多少个**不同日期**的 dream 见证过。同一天做几次梦只算一次，
 # 避免连续调用 dream 把一个刚写下的念头刷成「沉淀」。
 I_PROMOTE_THRESHOLD = 3
+_DREAM_ZONE = ZoneInfo("Asia/Shanghai")
+
+
+def _dream_day() -> str:
+    """Only new pass/offer keys use Beijing dates. Leave stored keys intact."""
+    return datetime.now(_DREAM_ZONE).date().isoformat()
 
 
 async def i_core(
@@ -423,7 +430,7 @@ async def record_dream_pass(bucket_ids: list) -> int:
     只有真的在 dream 输出里被渲染出来的候选才该调这里——没被看见的，
     不算经历过。
     """
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = _dream_day()
     recorded = 0
     for bucket_id in bucket_ids or []:
         bucket_id = str(bucket_id or "").strip()
@@ -466,7 +473,7 @@ async def record_dream_offer(bucket_ids: list) -> int:
     只记天数不记日期列表：一条候选可能挂几个月，存全量日期会让 metadata 无界
     增长，而回答上面那个问题只需要「几天」。
     """
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = _dream_day()
     recorded = 0
     for bucket_id in bucket_ids or []:
         bucket_id = str(bucket_id or "").strip()

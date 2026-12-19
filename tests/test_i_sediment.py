@@ -216,7 +216,7 @@ async def test_dream_shows_candidates_and_records_one_witness_per_day(env):
     first = await dream.dispatch(window_hours=48)
     assert "我写下的「我觉得」（待沉淀）" in first
     assert bucket_id in first
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = i_core._dream_day()
     assert env.buckets[bucket_id]["metadata"]["i_dream_dates"] == [today]
 
     # 同一天再做一次梦不该把念头刷成沉淀。
@@ -236,7 +236,7 @@ async def test_pending_candidate_outside_recent_window_still_gets_witnessed(env)
 
     assert "我写下的「我觉得」（待沉淀）" in out
     assert bucket_id in out
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = i_core._dream_day()
     assert env.buckets[bucket_id]["metadata"]["i_dream_dates"] == [today]
 
 
@@ -261,7 +261,7 @@ async def test_candidate_visible_in_recent_counts_when_i_section_is_omitted(
     assert bucket_id in out
     assert marker in out
     assert "我写下的「我觉得」（待沉淀）" not in out
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = i_core._dream_day()
     assert env.buckets[bucket_id]["metadata"]["i_dream_dates"] == [today]
 
 
@@ -304,7 +304,7 @@ async def test_visible_candidate_witness_persists_to_markdown(
     # than only mutating a fake/in-memory bucket object.
     reloaded = BucketManager(test_config, embedding_engine=None)
     persisted = await reloaded.get(bucket_id)
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = i_core._dream_day()
     assert persisted is not None
     assert persisted["metadata"]["i_dream_dates"] == [today]
 
@@ -360,7 +360,7 @@ async def test_pending_candidate_visible_as_collision_is_witnessed(env, monkeypa
 
     assert primary_id in out
     assert collision_id in out
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = i_core._dream_day()
     assert env.buckets[primary_id]["metadata"]["i_dream_dates"] == [today]
     assert env.buckets[collision_id]["metadata"]["i_dream_dates"] == [today]
 
@@ -518,8 +518,8 @@ async def test_three_distinct_dream_dates_allow_promotion(env, monkeypatch):
 
         class _Clock:
             @staticmethod
-            def now():
-                return datetime.fromisoformat(current_day)
+            def now(tz=None):
+                return datetime.fromisoformat(current_day).replace(tzinfo=tz)
 
         monkeypatch.setattr(i_core, "datetime", _Clock)
         assert await i_core.record_dream_pass([bucket_id]) == 1

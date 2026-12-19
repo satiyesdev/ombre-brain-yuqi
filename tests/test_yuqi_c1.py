@@ -43,3 +43,21 @@ class FeelTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ToolInputError, "source_bucket"):
                 await hold.dispatch("synthetic", feel=True, source_bucket="missing")
         self.manager.create.assert_not_awaited()
+
+
+class WitnessTests(unittest.TestCase):
+    def test_beijing_rollover(self):
+        from datetime import datetime, timezone
+        from tools.i import core
+
+        for hour, minute, day in [(15, 59, 19), (16, 0, 20), (23, 59, 20)]:
+            instant = datetime(2026, 12, 19, hour, minute, tzinfo=timezone.utc)
+            with patch.object(core, "datetime") as clock:
+                clock.now.side_effect = lambda tz: instant.astimezone(tz)
+                self.assertEqual(core._dream_day(), f"2026-12-{day}")
+
+    def test_old_dates_are_not_converted(self):
+        from tools.i.core import dream_dates
+
+        self.assertEqual(dream_dates({"i_dream_dates": ["2026-12-18", "2026-12-18"]}),
+                         ["2026-12-18"])
